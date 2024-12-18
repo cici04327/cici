@@ -1,8 +1,15 @@
-package travel;
+package travel.filter;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.ServletRequest;
+import jakarta.servlet.ServletResponse;
 import jakarta.servlet.annotation.WebFilter;
-import entity.PostMsg;
+import jakarta.servlet.http.HttpFilter;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import travel.entity.PostMsg;
 
 import java.io.IOException;
 @WebFilter("/*")
@@ -20,12 +27,13 @@ public class LoginFilter extends HttpFilter {
         HttpServletResponse response = (HttpServletResponse) servletResponse;
         var session=request.getSession();
         Object user = session.getAttribute("username");
+
         if(user == null) {
             var url=request.getRequestURI();
-            if(url.startsWith("/travel_together/login")) {
+            if(url.startsWith("/login")) {
                 filterChain.doFilter(request, response);
                 return;
-            }if(url.startsWith("/travel_together/invitation")) {
+            }if(url.startsWith("/invitation")) {
                 filterChain.doFilter(request, response);
                 return;
             }

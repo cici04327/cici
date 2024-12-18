@@ -1,9 +1,9 @@
 package travel.data;
 
-import travel.entity.Tourist;
+import org.springframework.stereotype.Component;
 import travel.entity.InvitationDetail;
 import travel.entity.InvitationList;
-import org.springframework.stereotype.Component;
+import travel.entity.Tourist;
 
 import java.util.ArrayList;
 import java.util.List;

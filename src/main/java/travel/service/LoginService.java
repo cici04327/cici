@@ -1,21 +1,16 @@
 package travel.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import data.UserRepository;
-import entity.PostMsg;
-import entity.User;
-import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
+import travel.data.UserRepository;
+import travel.entity.User;
 
-import java.io.IOException;
-@Component
+@Service
 public class LoginService {
-
-    UserRepository ur =new UserRepository();
-    PostMsg postMsg = new PostMsg();
-
-    public void addUser(User user){
+    private final UserRepository ur;
+    public LoginService(UserRepository ur) {
+        this.ur = ur;
+    }
+    public void register(User user){
         String username = user.getUsername();
         String password = user.getPassword();
         if(username != null && password != null) {
@@ -32,14 +27,12 @@ public class LoginService {
         }
 
     }
-    public void reserchUser(User user, HttpSession session){
+    public void login(User user){
         String username = user.getUsername();
         String password = user.getPassword();
         if(username != null && password != null) {
             for(User u: ur.getUsers()){
                 if(u.getUsername().equals(username)&&u.getPassword().equals(password)){
-                    session.setAttribute("username", username);
-                    session.setAttribute("password", password);
                     throw new InvitationException(200,"登录成功");
                 }
                 if(ur.getUsers().size()-1==ur.getUsers().indexOf(u)){
@@ -52,12 +45,5 @@ public class LoginService {
         if(username == null || password == null){
             throw new InvitationException(400,"登录失败，用户名或密码不能为空");
         }
-    }
-    public void displayMsg(HttpServletResponse resp, int code, String msg) throws IOException {
-        var mapper = new ObjectMapper();
-        resp.setContentType("application/json");
-        postMsg.setCode(code);
-        postMsg.setMsg(msg);
-        resp.getWriter().println(mapper.writeValueAsString(postMsg));
     }
 }

@@ -1,21 +1,19 @@
 package travel.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import data.InvitationRepository;
-import jakarta.servlet.http.HttpServletResponse;
-import entity.PostMsg;
-import entity.Tourist;
-import entity.Invitation;
-import entity.InvitationDetail;
-import entity.InvitationList;
 import org.springframework.stereotype.Component;
+import travel.data.InvitationRepository;
+import travel.entity.*;
 
-import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
+
 @Component
 public class InvitationService {
-    private final InvitationRepository invitationRepository=new InvitationRepository();
+    private final InvitationRepository invitationRepository;
+    public InvitationService(InvitationRepository invitationRepository) {
+        this.invitationRepository = invitationRepository;
+    }
     //时间
     LocalDate localDate=LocalDate.now();
     DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
@@ -71,7 +69,7 @@ public class InvitationService {
                     }
                 }
                 for(InvitationList inv: invitationRepository.getList1()){
-                    if(inv.getUser()==username){
+                    if(inv.getUser().equals(username)){
                         flag=false;
                         throw new InvitationException(400,"报名失败，不能报名自己创建的邀请");
                     }
@@ -98,30 +96,22 @@ public class InvitationService {
             }
         }
     }
-    public void display(int id, HttpServletResponse resp) throws IOException {
-        var mapper = new ObjectMapper();
+    public InvitationDetail display(int id) {
+        InvitationDetail invide=new InvitationDetail();
         for (InvitationDetail invitationDetail1 : invitationRepository.getList2()) {
             if(invitationDetail1.getId()==id){
-                resp.setContentType("application/json");
-                resp.getWriter().println(mapper.writeValueAsString(invitationDetail1));
-                break;
+                invide= invitationDetail1;
             }
-            else{
-                throw new InvitationException(400,"没有此邀请");
+            if(invitationRepository.getList2().size()-1==invitationRepository.getList2().indexOf(invide)){
+                if(invitationDetail1.getId()!=id){
+                    throw new InvitationException(400,"没有此邀请");
+                }
             }
         }
+        return invide;
     }
-    public void displayAll( HttpServletResponse resp) throws IOException {
-        var mapper = new ObjectMapper();
-        resp.setContentType("application/json");
-        resp.getWriter().println(mapper.writeValueAsString(invitationRepository.getList1()));
-    }
-    public void displayMsg(HttpServletResponse resp,int code,String msg) throws IOException {
-        var mapper = new ObjectMapper();
-        resp.setContentType("application/json");
-        postMsg.setCode(code);
-        postMsg.setMsg(msg);
-        resp.getWriter().println(mapper.writeValueAsString(postMsg));
+    public List<InvitationList> displayAll() {
+        return invitationRepository.getList1();
     }
 
 }
