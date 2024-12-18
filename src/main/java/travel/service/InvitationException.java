@@ -2,9 +2,9 @@ package travel.service;
 
 public class InvitationException extends RuntimeException{
     private int code;
-    public InvitationException(int code,String Message) {
+    public InvitationException(int code, String Message) {
         super(Message);
-        this.code = code;
+        this.code = Integer.parseInt(String.valueOf(code));
     }
     public int getCode() {
         return code;

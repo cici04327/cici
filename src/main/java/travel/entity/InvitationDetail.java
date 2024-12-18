@@ -1,47 +1,35 @@
 package travel.entity;
 
-import lombok.Getter;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateDeserializer;
+import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateSerializer;
+import lombok.Data;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.relational.core.mapping.Column;
+import org.springframework.data.relational.core.mapping.Table;
 
-@Getter
+import java.time.LocalDate;
+
+@Data
+@Table("invitation_detail")
 public class InvitationDetail {
-    private int id;
+    @Id
+    private String id;
     private String title;
     private String description;
-    private String startDate;
-    private String endDate;
+    @JsonSerialize(using = LocalDateSerializer.class)
+    @JsonDeserialize(using = LocalDateDeserializer.class)
+    @Column("startDate")
+    private LocalDate startDate;
+    @JsonSerialize(using = LocalDateSerializer.class)
+    @JsonDeserialize(using = LocalDateDeserializer.class)
+    @Column("endDate")
+    private LocalDate endDate;
     private int number;
     private int registered;
-    private String deadline;
+    @JsonSerialize(using = LocalDateSerializer.class)
+    @JsonDeserialize(using = LocalDateDeserializer.class)
+    private LocalDate deadline;
 
-    public void setDeadline(String deadline) {
-        this.deadline = deadline;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public void setEndDate(String endDate) {
-        this.endDate = endDate;
-    }
-
-    public void setId(int id) {
-        this.id = id;
-    }
-
-    public void setNumber(int number) {
-        this.number = number;
-    }
-
-    public void setTitle(String title) {
-        this.title = title;
-    }
-
-    public void setStartDate(String startDate) {
-        this.startDate = startDate;
-    }
-
-    public void setRegistered(int registered) {
-        this.registered = registered;
-    }
 }

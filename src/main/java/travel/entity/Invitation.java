@@ -1,57 +1,37 @@
 package travel.entity;
 
-import lombok.Getter;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateDeserializer;
+import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateSerializer;
+import lombok.Data;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.relational.core.mapping.Column;
+import org.springframework.data.relational.core.mapping.Table;
 
-@Getter
+import java.time.LocalDate;
+
+@Data
+@Table("invitation")
 public class Invitation {
-    private int id;
+    @Id
+    private String id;
     private String title;
     private String description;
-    private String startDate;
-    private String endDate;
+    @JsonSerialize(using = LocalDateSerializer.class)
+    @JsonDeserialize(using = LocalDateDeserializer.class)
+    @Column("start_Date")
+    private LocalDate startDate;
+    @JsonSerialize(using = LocalDateSerializer.class)
+    @JsonDeserialize(using = LocalDateDeserializer.class)
+    @Column("end_Date")
+    private LocalDate endDate;
     private int number;
     private String user;
-    private String deadline;
+    @JsonSerialize(using = LocalDateSerializer.class)
+    @JsonDeserialize(using = LocalDateDeserializer.class)
+    private LocalDate deadline;
     private String percent;
     private int registered;
 
-    public void setRegistered(int registered) {
-        this.registered = registered;
-    }
-
-    public void setPercent(String percent) {
-        this.percent = percent;
-    }
-
-    public void setDeadline(String deadline) {
-        this.deadline = deadline;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public void setEndDate(String endDate) {
-        this.endDate = endDate;
-    }
-
-    public void setId(int id) {
-        this.id = id;
-    }
-
-    public void setNumber(int member) {
-        this.number = member;
-    }
-
-    public void setStartDate(String stardata) {
-        this.startDate = stardata;
-    }
-
-    public void setTitle(String title) {
-        this.title = title;
-    }
-
-    public void setUser(String user) {
-        this.user = user;
-    }
 }

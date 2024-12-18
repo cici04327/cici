@@ -14,7 +14,7 @@ public class LoginController {
     }
     PostMsg postMsg = new PostMsg();
 
-    @PostMapping("/login")
+    @PostMapping("/travel_together/login")
     public PostMsg register(@RequestBody User user) {
         try {
             loginService.register(user);
@@ -25,7 +25,7 @@ public class LoginController {
         return postMsg;
     }
 
-    @PutMapping("/login")
+    @PutMapping("/travel_together/login")
     public PostMsg login(@RequestBody User user, HttpServletRequest request) {
         var session = request.getSession();
         try {
@@ -40,7 +40,7 @@ public class LoginController {
         }
         return postMsg;
     }
-    @DeleteMapping("/login")
+    @DeleteMapping("/travel_together/login")
     public PostMsg logout(HttpServletRequest request) {
         var session = request.getSession();
         session.removeAttribute("username");
