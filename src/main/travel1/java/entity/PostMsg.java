@@ -1,8 +1,8 @@
-package No2;
+package entity;
 
-public class M2 {
-    public int code;
-    public String msg;
+public class PostMsg {
+    private int code;
+    private String msg;
 
     public int getCode() {
         return code;
@@ -19,5 +19,4 @@ public class M2 {
     public void setMsg(String msg) {
         this.msg = msg;
     }
-
 }

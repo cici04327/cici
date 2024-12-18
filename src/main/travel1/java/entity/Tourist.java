@@ -1,15 +1,16 @@
-package No1;
+package entity;
 
 public class Tourist {
     private String name;
-    private String time;
+    private String created;
 
-    public String getTime() {
-        return time;
+
+    public String getCreated() {
+        return created;
     }
 
-    public void setTime(String time) {
-        this.time = time;
+    public void setCreated(String created) {
+        this.created = created;
     }
 
     public String getName() {

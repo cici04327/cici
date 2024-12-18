@@ -1,8 +1,8 @@
-package No1;
+package entity;
 
 import java.util.List;
 
-public class GetMessage {
+public class GetMsg {
     private int code;
     private List<Tourist> data;
 
