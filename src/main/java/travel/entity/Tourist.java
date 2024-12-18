@@ -1,4 +1,4 @@
-package entity;
+package travel.entity;
 
 public class Tourist {
     private String name;

@@ -1,7 +1,6 @@
-package data;
+package travel.data;
 
-import entity.PostMsg;
-import entity.User;
+import travel.entity.User;
 
 import java.util.ArrayList;
 import java.util.List;

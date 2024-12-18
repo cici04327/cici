@@ -1,4 +1,4 @@
-package entity;
+package travel.entity;
 
 import java.util.List;
 

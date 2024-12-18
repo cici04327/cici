@@ -1,17 +1,16 @@
-package api;
+package travel.api;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import entity.User;
+import travel.entity.User;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
-import org.springframework.context.ApplicationContext;
 import org.springframework.context.support.ClassPathXmlApplicationContext;
-import service.InvitationException;
-import service.LoginService;
+import travel.service.InvitationException;
+import travel.service.LoginService;
 
 import java.io.IOException;
 
@@ -26,7 +25,7 @@ public class LoginServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         var mapper = new ObjectMapper();
-        var user = mapper.readValue(req.getReader(), User.class);
+        User user = mapper.readValue(req.getReader(), User.class);
         try{
             loginService.addUser(user);
         }catch (InvitationException e){

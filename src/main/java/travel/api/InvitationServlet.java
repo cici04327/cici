@@ -1,4 +1,4 @@
-package api;
+package travel.api;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.ServletException;
@@ -9,9 +9,9 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.support.ClassPathXmlApplicationContext;
-import service.InvitationException;
-import service.InvitationService;
-import entity.Invitation;
+import travel.service.InvitationException;
+import travel.service.InvitationService;
+import travel.entity.Invitation;
 
 import java.io.IOException;
 
