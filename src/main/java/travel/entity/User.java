@@ -1,17 +1,14 @@
 package travel.entity;
 
-import lombok.Getter;
+import lombok.Data;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.relational.core.mapping.Table;
 
-@Getter
+@Data
+@Table("user")
 public class User {
+    @Id
+    private String id;
     private String username;
     private String password;
-
-    public void setPassword(String password) {
-        this.password = password;
-    }
-
-    public void setUsername(String username) {
-        this.username = username;
-    }
 }

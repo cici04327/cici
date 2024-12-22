@@ -12,6 +12,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import travel.entity.PostMsg;
 
 import java.io.IOException;
+
 @WebFilter("/*")
 public class LoginFilter extends HttpFilter {
     PostMsg postMsg = new PostMsg();
@@ -20,6 +21,7 @@ public class LoginFilter extends HttpFilter {
         resp.setContentType("application/json");
         resp.getWriter().println(mapper.writeValueAsString(postMsg));
     }
+
 
     @Override
     public void doFilter(ServletRequest servletRequest, ServletResponse servletResponse, FilterChain filterChain) throws IOException, ServletException {
@@ -30,10 +32,10 @@ public class LoginFilter extends HttpFilter {
 
         if(user == null) {
             var url=request.getRequestURI();
-            if(url.startsWith("/login")) {
+            if(url.endsWith("/login")) {
                 filterChain.doFilter(request, response);
                 return;
-            }if(url.startsWith("/invitation")) {
+            }if(url.endsWith("/noExpiredInvitation")) {
                 filterChain.doFilter(request, response);
                 return;
             }
@@ -47,6 +49,8 @@ public class LoginFilter extends HttpFilter {
         }
         if(user!=" "){
             filterChain.doFilter(request, response);
+
+
         }
     }
 
