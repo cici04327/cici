@@ -13,7 +13,7 @@ import travel.entity.PostMsg;
 
 import java.io.IOException;
 
-@WebFilter("/*")
+
 public class LoginFilter extends HttpFilter {
     PostMsg postMsg = new PostMsg();
     public void Message(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException{

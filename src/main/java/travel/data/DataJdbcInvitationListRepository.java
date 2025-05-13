@@ -28,7 +28,7 @@ public interface DataJdbcInvitationListRepository extends CrudRepository<Invitat
     List<InvitationList> findNoExpiredInvitationList();
 
     @Query("select * from invitation_list left join invitation on invitation_list.id=invitation.id where invitation.title like CONCAT('%',:keyword,'%') or invitation.description like CONCAT('%',:keyword,'%')")
-    List<InvitationList> findInvitationListByKeyword( String keyword);
+    List<InvitationList> findInvitationListByKeyword(String keyword);
     @Query("select * from invitation_list left join invitation on invitation_list.id=invitation.id " +
             "where (invitation.start_date >= :startDate AND end_date <= :endDate)"
 

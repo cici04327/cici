@@ -14,7 +14,7 @@ public class LoginController {
     }
     PostMsg postMsg = new PostMsg();
 
-    @PostMapping("/travel_together/login")
+    @PostMapping("/travel_together/register")
     public PostMsg register(@RequestBody User user) {
         try {
             loginService.register(user);

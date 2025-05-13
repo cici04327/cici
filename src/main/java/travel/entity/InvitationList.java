@@ -25,8 +25,5 @@ public class InvitationList {
     private String user;
     private String percent;
 
-    public Comparable<Object> getCreatedTime() {
 
-        return null;
-    }
 }

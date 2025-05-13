@@ -12,7 +12,7 @@ import org.springframework.data.relational.core.mapping.Table;
 import java.time.LocalDate;
 
 @Data
-@Table("invitation")
+@Table(name = "inv")
 public class Invitation {
     @Id
     private String id;

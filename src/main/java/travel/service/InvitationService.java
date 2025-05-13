@@ -1,6 +1,5 @@
 package travel.service;
 
-import org.springframework.data.relational.core.query.Query;
 import org.springframework.stereotype.Component;
 import travel.data.*;
 import travel.entity.Invitation;
@@ -39,7 +38,10 @@ public class InvitationService {
     DecimalFormat df = new DecimalFormat("0.00%");
 
     boolean flag = true;
-//发布邀请函
+
+
+
+    //发布邀请函
     public void add(Invitation invitation,String username){
         //时间限制
         if (localDate.format(formatter).compareTo(String.valueOf(invitation.getStartDate())) > 0) {
@@ -231,10 +233,26 @@ public void enroll(String id, String username) {
     public List<Participant> displayParticipantsOrderedByEnrollDate(String invitationId) {
         return participantRepository.findParticipantByInvitationIdOrderByEnrollDateDesc(invitationId);
     }
+    public void deleteInvitationsByKeyword(String keyword) throws InvitationException {
+        List<Invitation> invitations = invitationRepository.findAll().stream()
+                .filter(invitation -> invitation.getTitle().contains(keyword))
+                .collect(Collectors.toList());
 
+        // 检查是否有报名的用户，防止误删除
+        for (Invitation invitation : invitations) {
+            List<Participant> participants = participantRepository.findParticipantByInvitationId(invitation.getId());
+            if (!participants.isEmpty()) {
+                throw new InvitationException(400, "无法删除，邀请函 [" + invitation.getTitle() + "] 已有报名用户");
+            }
+        }
+
+        invitationRepository.deleteInvitationsByKeyword(keyword);
+    }
 
 
 }
+
+
 
 
 

@@ -28,7 +28,9 @@ public class InvitationController {
 
     @PostMapping("/travel_together/invitation")
     public PostMsg invitation(@RequestBody Invitation invitation,
-                              @SessionAttribute String username) throws InvitationException {
+                              @SessionAttribute String username) throws InvitationException
+
+  {
 
         try {
             invitationService.add(invitation, username);
@@ -42,7 +44,9 @@ public class InvitationController {
 
     @PostMapping("/travel_together/invitation/{id}")
     public PostMsg enroll(@SessionAttribute String username,
-                          @PathVariable String id) throws InvitationException {
+                          @PathVariable String id) throws InvitationException
+
+    {
         PostMsg postMsg = new PostMsg();
         try {
             invitationService.enroll(id, username);
@@ -61,6 +65,7 @@ public class InvitationController {
         return invitationService.displayAllInvitationList();
 
     }
+
 
     @GetMapping("/travel_together/invitation/{id}")
     public List<InvitationDetail> searchInvitationDetail(@PathVariable String id) throws IOException {
@@ -174,9 +179,23 @@ public class InvitationController {
         return postMsg;
     }
 
+    @DeleteMapping("/travel_together/invitations/byKeyword")
+    public PostMsg deleteInvitationsByKeyword(@RequestParam String keyword) {
+        PostMsg postMsg = new PostMsg();
+        try {
+            invitationService.deleteInvitationsByKeyword(keyword);
+            postMsg.setCode(200);
+            postMsg.setMsg("匹配关键字的邀请函已成功删除");
+        } catch (InvitationException e) {
+            postMsg.setCode(e.getCode());
+            postMsg.setMsg(e.getMessage());
+        }
+        return postMsg;
+    }
 
 
 }
+
 
 
 
