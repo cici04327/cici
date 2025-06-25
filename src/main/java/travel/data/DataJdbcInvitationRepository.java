@@ -5,9 +5,7 @@ import org.springframework.data.jdbc.repository.query.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
-import travel.entity.Invitation;
-import travel.entity.InvitationList;
-import travel.entity.Participant;
+import travel.domain.Invitation;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -27,6 +25,12 @@ public interface DataJdbcInvitationRepository extends CrudRepository<Invitation,
     @Modifying
     @Query("UPDATE invitation SET percent= :percent,registered= :registered WHERE id= :id")
     void updateInvitationById(@Param("id") String id, @Param("percent") String percent, @Param("registered") int registered);
+
+    @Query("SELECT COUNT(*) > 0 FROM invitation WHERE user = :username AND " +
+            "((start_date <= :endDate AND end_date >= :startDate))")
+    boolean hasConflict(@Param("username") String username,
+                        @Param("startDate") LocalDate startDate,
+                        @Param("endDate") LocalDate endDate);
 
     //插入邀请函
     @Modifying
@@ -53,7 +57,7 @@ public interface DataJdbcInvitationRepository extends CrudRepository<Invitation,
 
     List<Invitation> findByUser(String user);
 
-    // 方法2：自定义 JPQL 查询
+
 
 }
 

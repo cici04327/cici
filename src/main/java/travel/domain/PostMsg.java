@@ -1,4 +1,4 @@
-package travel.entity;
+package travel.domain;
 
 public class PostMsg {
     private int code;

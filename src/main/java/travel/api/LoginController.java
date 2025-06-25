@@ -2,8 +2,8 @@ package travel.api;
 
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.bind.annotation.*;
-import travel.entity.PostMsg;
-import travel.entity.User;
+import travel.domain.PostMsg;
+import travel.domain.User;
 import travel.service.InvitationException;
 import travel.service.LoginService;
 @RestController

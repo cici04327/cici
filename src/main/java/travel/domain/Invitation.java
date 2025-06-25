@@ -1,18 +1,22 @@
-package travel.entity;
+package travel.domain;
 
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateDeserializer;
 import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateSerializer;
+import lombok.Builder;
 import lombok.Data;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.relational.core.mapping.Column;
 import org.springframework.data.relational.core.mapping.Table;
-
+import lombok.AllArgsConstructor;
+import lombok.AccessLevel;
 import java.time.LocalDate;
 
 @Data
-@Table(name = "inv")
+@Builder
+@AllArgsConstructor(access = AccessLevel.PUBLIC)
+@Table(name = "invitation")
 public class Invitation {
     @Id
     private String id;
@@ -34,5 +38,7 @@ public class Invitation {
     private String percent;
     private int registered;
     private  String attachment;
+
+    private String creator;
 
 }

@@ -1,35 +1,38 @@
-package travel.entity;
+package travel.domain;
+
 
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateDeserializer;
 import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateSerializer;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.relational.core.mapping.Column;
 import org.springframework.data.relational.core.mapping.Table;
 
 import java.time.LocalDate;
+import java.util.UUID;
 
+@Builder
 @Data
-@Table("invitation_detail")
-public class InvitationDetail {
+@NoArgsConstructor
+@AllArgsConstructor
+@Table("invitation_list")
+public class InvitationList {
     @Id
-    private String id;
+
+    private String id = UUID.randomUUID().toString();
+    ;
     private String title;
-    private String description;
     @JsonSerialize(using = LocalDateSerializer.class)
     @JsonDeserialize(using = LocalDateDeserializer.class)
-    @Column("startDate")
-    private LocalDate startDate;
-    @JsonSerialize(using = LocalDateSerializer.class)
-    @JsonDeserialize(using = LocalDateDeserializer.class)
-    @Column("endDate")
-    private LocalDate endDate;
-    private int number;
-    private int registered;
-    @JsonSerialize(using = LocalDateSerializer.class)
-    @JsonDeserialize(using = LocalDateDeserializer.class)
-    private LocalDate deadline;
+    @Column("createDate")
+    private LocalDate createDate;
+    private String user;
+    private String percent;
+
 
 }

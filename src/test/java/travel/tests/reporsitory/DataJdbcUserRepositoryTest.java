@@ -1,4 +1,4 @@
-package travel.tests;
+package travel.tests.reporsitory;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -7,7 +7,7 @@ import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabas
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.jdbc.Sql;
 import travel.data.DataJdbcUserRepository;
-import travel.entity.User;
+import travel.domain.User;
 import travel.tests.config.TestDatasourceConfig;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -22,6 +22,7 @@ public class DataJdbcUserRepositoryTest {
     private DataJdbcUserRepository userRepository;
 
     @Test
+
     public void testFindByUsername() {
         String id = UUID.randomUUID().toString();
         String username = "testUser";
@@ -29,12 +30,16 @@ public class DataJdbcUserRepositoryTest {
         String phoneNumber = "1234567890";
         String email = "test@example.com";
 
-        userRepository.addUser(id, username, password, phoneNumber, email);
+        User user = new User(id, username, password, phoneNumber, email);
+        userRepository.save(user);
 
-        User user = userRepository.findByUsername(username);
+        User retrieved = userRepository.findByUsername(username);
 
-        assertThat(user).isNotNull();
-        assertThat(user.getUsername()).isEqualTo(username);
-        assertThat(user.getPassword()).isEqualTo(password);
+        assertThat(retrieved).isNotNull();
+        assertThat(retrieved.getUsername()).isEqualTo(username);
+        assertThat(retrieved.getPassword()).isEqualTo(password);
+        assertThat(user.getPhoneNumber()).isEqualTo(phoneNumber);
+        assertThat(user.getEmail()).isEqualTo(email);
     }
+
 }

@@ -2,7 +2,7 @@ package travel.service;
 
 import org.springframework.stereotype.Service;
 import travel.data.DataJdbcUserRepository;
-import travel.entity.User;
+import travel.domain.User;
 
 @Service
 public class LoginService {
@@ -31,20 +31,19 @@ public class LoginService {
     public void login(User user){
         String username = user.getUsername();
         String password = user.getPassword();
-        if(username != null && password != null) {
-            for(User u: ur.findAll()){
-                if(u.getUsername().equals(username)&&u.getPassword().equals(password)){
-                    throw new InvitationException(200,"登录成功");
-                }
-                if(ur.findAll().size()-1==ur.findAll().indexOf(u)){
-                    if(!u.getUsername().equals(username)||!u.getPassword().equals(password)){
-                        throw new InvitationException(400,"登录失败，用户名或密码错误");
-                    }
+        if(username == null || password == null || username.trim().isEmpty() || password.trim().isEmpty()) {
+            throw new InvitationException(400,"登录失败，用户名或密码不能为空");
+        }
+        for(User u: ur.findAll()){
+            if(u.getUsername().equals(username)&&u.getPassword().equals(password)){
+                throw new InvitationException(200,"登录成功");
+            }
+            if(ur.findAll().size()-1==ur.findAll().indexOf(u)){
+                if(!u.getUsername().equals(username)||!u.getPassword().equals(password)){
+                    throw new InvitationException(400,"登录失败，用户名或密码错误");
                 }
             }
         }
-        if(username == null || password == null){
-            throw new InvitationException(400,"登录失败，用户名或密码不能为空");
-        }
     }
+
 }

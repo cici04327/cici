@@ -1,21 +1,22 @@
 package travel;
 
-import org.apache.catalina.Server;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.web.servlet.ServletComponentScan;
 import org.springframework.context.annotation.Bean;
 import org.springframework.data.relational.core.mapping.event.BeforeConvertCallback;
-import travel.entity.Invitation;
-import travel.entity.Participant;
-import travel.entity.User;
+import org.springframework.stereotype.Service;
+import travel.domain.Invitation;
+import travel.domain.Participant;
+import travel.domain.User;
 import travel.obs.ObsClient;
 
 import java.util.Random;
 import java.util.UUID;
 
 @ServletComponentScan
-@SpringBootApplication
+@SpringBootApplication(scanBasePackages = {"travel"})
+
 public class MyApplication {
     public static void main(String[] args){
         SpringApplication.run(MyApplication.class, args);

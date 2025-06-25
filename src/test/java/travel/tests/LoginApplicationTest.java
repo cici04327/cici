@@ -33,7 +33,7 @@ public class  LoginApplicationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(userJson))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.code").value(200))
+                .andExpect(jsonPath("$.code").value(200  ))
                 .andExpect(jsonPath("$.msg").value("注册成功"));
 
     }

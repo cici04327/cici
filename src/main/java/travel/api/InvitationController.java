@@ -5,7 +5,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-import travel.entity.*;
+import travel.domain.*;
 import travel.service.InvitationException;
 import travel.service.InvitationService;
 
@@ -13,7 +13,6 @@ import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.time.LocalDate;
-import java.time.format.DateTimeParseException;
 import java.util.List;
 
 @RestController
@@ -28,19 +27,26 @@ public class InvitationController {
 
     @PostMapping("/travel_together/invitation")
     public PostMsg invitation(@RequestBody Invitation invitation,
-                              @SessionAttribute String username) throws InvitationException
-
-  {
+                              @SessionAttribute(name = "username", required = false) String username) {
+        PostMsg postMsg = new PostMsg();
+        if (username == null || username.isBlank()) {
+            postMsg.setCode(400);
+            postMsg.setMsg("用户名不能为空");
+            return postMsg;
+        }
 
         try {
             invitationService.add(invitation, username);
+            postMsg.setCode(200);
+            postMsg.setMsg("发布成功");
         } catch (InvitationException e) {
             postMsg.setCode(e.getCode());
             postMsg.setMsg(e.getMessage());
         }
-
         return postMsg;
     }
+
+
 
     @PostMapping("/travel_together/invitation/{id}")
     public PostMsg enroll(@SessionAttribute String username,

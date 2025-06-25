@@ -5,10 +5,11 @@ import org.springframework.data.jdbc.repository.query.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
-import travel.entity.User;
+import travel.domain.User;
 
 import java.util.List;
 @Repository("djUserRepository")
+
 
 public interface DataJdbcUserRepository extends CrudRepository<User, String> {
 
@@ -30,3 +31,6 @@ public interface DataJdbcUserRepository extends CrudRepository<User, String> {
                  @Param("phoneNumber") String phoneNumber,
                  @Param("email") String email);
 }
+
+
+
