@@ -12,9 +12,11 @@ import org.springframework.data.relational.core.mapping.Table;
 import lombok.AllArgsConstructor;
 import lombok.AccessLevel;
 import java.time.LocalDate;
-
+import lombok.NoArgsConstructor;
 @Data
 @Builder
+
+@NoArgsConstructor
 @AllArgsConstructor(access = AccessLevel.PUBLIC)
 @Table(name = "invitation")
 public class Invitation {

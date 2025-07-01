@@ -35,4 +35,5 @@ public class InvitationList {
     private String percent;
 
 
+
 }

@@ -39,7 +39,7 @@ public class MyApplication {
     BeforeConvertCallback<Participant> beforeConvertCallbackParticipant(){
         Random rand = new Random();
         return entity -> {
-            entity.setId(String.valueOf(rand.nextInt(90) + 10));
+            entity.setId(Long.valueOf(String.valueOf(rand.nextInt(90) + 10)));
             return entity;
         };
     }

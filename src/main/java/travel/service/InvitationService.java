@@ -18,6 +18,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 @Service
 @Component
+
 public class InvitationService {
   private final DataJdbcInvitationRepository invitationRepository;
   private final DataJdbcParticipantRepository participantRepository;
@@ -76,7 +77,6 @@ public class InvitationService {
             throw new InvitationException(400, "报名截至日期不能为空");
         }
 
-        // 当前日期
         LocalDate today = LocalDate.now();
 
         // 日期逻辑校验
@@ -86,14 +86,19 @@ public class InvitationService {
         if (invitation.getStartDate().isAfter(invitation.getEndDate())) {
             throw new InvitationException(400, "发布失败，开始日期不能晚于结束日期");
         }
-        // 报名截止日期不能晚于开始日期，即报名截止日期 <= 开始日期
         if (invitation.getDeadline().isAfter(invitation.getStartDate())) {
             throw new InvitationException(400, "发布失败，报名截止日期不能晚于开始日期");
         }
 
-        // 所有校验通过，开始插入邀请数据
-        String id = UUID.randomUUID().toString();
+        // ✅ 使用外部传入 ID，若为空则自动生成
+        String id = (invitation.getId() != null && !invitation.getId().isBlank())
+                ? invitation.getId()
+                : UUID.randomUUID().toString();
 
+        // ✅ 设置回 invitation 供后续使用（如测试）
+        invitation.setId(id);
+
+        // 插入三张表
         invitationRepository.insertInvitation(
                 id,
                 invitation.getTitle(),
@@ -107,7 +112,13 @@ public class InvitationService {
                 0
         );
 
-        invitationListRepository.insertInvitationList(id, invitation.getTitle(), today, username, null);
+        invitationListRepository.insertInvitationList(
+                id,
+                invitation.getTitle(),
+                today,
+                username,
+                null
+        );
 
         invitationDetailRepository.insertInvitationDetail(
                 id,
@@ -119,63 +130,67 @@ public class InvitationService {
                 0,
                 invitation.getDeadline()
         );
+
+        // ✅ 成功，抛出 InvitationException 表示 200（逻辑约定）
         throw new InvitationException(200, "发布成功");
     }
 
-//报名邀请函
-public void enroll(String id, String username) {
-    if (id == null || id.trim().isEmpty()) {
-        throw new InvitationException(400, "邀请ID不能为空");
-    }
-    if (username == null || username.trim().isEmpty()) {
-        throw new InvitationException(400, "用户名不能为空");
-    }
 
-    Invitation currentInvitation = invitationRepository.findInvitationById(id);
-    if (currentInvitation == null) {
-        throw new InvitationException(404, "报名失败，邀请函不存在");
-    }
-
-
-    // 重复报名检查
-    for (Participant p : participantRepository.findParticipantByInvitationId(id)) {
-        if (p.getName().equals(username)) {
-            throw new InvitationException(400, "报名失败，" + username + "已存在");
+    //报名邀请函
+    public void enroll(String id, String username) {
+        if (id == null || id.trim().isEmpty()) {
+            throw new InvitationException(400, "邀请ID不能为空");
         }
+        if (username == null || username.trim().isEmpty()) {
+            throw new InvitationException(400, "用户名不能为空");
+        }
+
+        Invitation currentInvitation = invitationRepository.findInvitationById(id);
+        if (currentInvitation == null) {
+            throw new InvitationException(404, "报名失败，邀请函不存在");
+        }
+
+
+        // 重复报名检查
+        for (Participant p : participantRepository.findParticipantByInvitationId(id)) {
+            if (p.getName().equals(username)) {
+                throw new InvitationException(400, "报名失败，" + username + "已存在");
+            }
+        }
+
+        if (currentInvitation.getUser().equals(username)) {
+            throw new InvitationException(400, "报名失败，不能报名自己创建的邀请");
+        }
+
+        if (currentInvitation.getRegistered() >= currentInvitation.getNumber()) {
+            throw new InvitationException(400, "报名失败，报名人数已满");
+        }
+
+        if (LocalDate.now().isAfter(currentInvitation.getDeadline())) {
+            throw new InvitationException(400, "报名失败，报名已截止");
+        }
+
+
+        // 检查时间冲突
+
+
+        // 执行报名逻辑
+        int newCount = currentInvitation.getRegistered() + 1;
+        String percent = df.format((double) newCount / currentInvitation.getNumber());
+
+        invitationRepository.updateInvitationById(id, percent, newCount);
+        invitationListRepository.updateInvitationListById(id, percent);
+        invitationDetailRepository.updateInvitationDetailById(id, newCount);
+
+        Participant participant = new Participant();
+        participant.setName(username);
+        participant.setInvitationId(id);
+        participant.setEnrollDate(LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
+
+        participantRepository.save(participant);
+
+        // ✅ 不抛异常
     }
-
-    if (currentInvitation.getUser().equals(username)) {
-        throw new InvitationException(400, "报名失败，不能报名自己创建的邀请");
-    }
-
-    if (currentInvitation.getRegistered() >= currentInvitation.getNumber()) {
-        throw new InvitationException(400, "报名失败，报名人数已满");
-    }
-
-    if (LocalDate.now().isAfter(currentInvitation.getDeadline())) {
-        throw new InvitationException(400, "报名失败，报名已截止");
-    }
-
-    // 检查时间冲突
-
-
-    // 执行报名逻辑
-    int newCount = currentInvitation.getRegistered() + 1;
-    String percent = df.format((double) newCount / currentInvitation.getNumber());
-
-    invitationRepository.updateInvitationById(id, percent, newCount);
-    invitationListRepository.updateInvitationListById(id, percent);
-    invitationDetailRepository.updateInvitationDetailById(id, newCount);
-
-    Participant participant = new Participant();
-    participant.setName(username);
-    participant.setInvitationId(id);
-    participant.setEnrollDate(LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
-
-    participantRepository.save(participant);
-
-    // ✅ 不抛异常
-}
 
     public void cancelEnrollment(String id, String username) {
         // 检查邀请函是否存在
@@ -220,7 +235,15 @@ public void enroll(String id, String username) {
         return invitationDetailRepository.findInvitationDetailById(id);
     }
     public List<InvitationList> displayAllInvitationList() {
-        return invitationListRepository.findAll();
+
+            try {
+                return invitationListRepository.findAll();
+            } catch (Exception e) {
+                e.printStackTrace();
+                throw e;
+
+        }
+
     }
 
 
@@ -314,7 +337,10 @@ public void enroll(String id, String username) {
 
         invitationRepository.deleteInvitationsByKeyword(keyword);
     }
-
+    public List<Invitation> listAvailableInvitations() {
+        LocalDate today = LocalDate.now();
+        return invitationRepository.findActiveInvitations(today);
+    }
 
 }
 

@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -49,16 +50,26 @@ class PublishTests {
     }
 
     @Test
-    @DisplayName("发布有效邀请")
+    @DisplayName("发布有效邀请（仅基本字段）")
     void testPublishValidInvitation() {
-        var invitation = TestUtils.of("abcd", 2, 3, 1, "zhangsan", 1, 2);
+        Invitation invitation = Invitation.builder()
+                .id("inv123")
+                .title("登山活动")
+                .description("一起去爬山")
+                .startDate(LocalDate.of(2025, 7, 10))
+                .endDate(LocalDate.of(2025, 7, 12))
+                .number(10)
+                .deadline(LocalDate.of(2025, 7, 5))
+                .build();
+
         String username = "zhangsan";
 
-        when(invitationRepository.findInvitationByParticipantName("zhangsan")).thenReturn(List.of());
+        when(invitationRepository.findInvitationByParticipantName(username)).thenReturn(List.of());
 
         InvitationException exception = assertThrows(InvitationException.class, () ->
                 invitationService.add(invitation, username)
         );
+
         assertEquals(200, exception.getCode());
         assertEquals("发布成功", exception.getMessage());
     }

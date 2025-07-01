@@ -117,7 +117,7 @@ public class InvitationServiceTest {
 
         when(invitationRepository.findInvitationById(id)).thenReturn(invitation);
         when(participantRepository.findParticipantByInvitationId(id))
-                .thenReturn(List.of(new Participant("p1", id, user, LocalDate.now().format(dtf))
+                .thenReturn(List.of(new Participant(1L, id, user, LocalDate.now().format(dtf))
                 ));
 
         invitationService.cancelEnrollment(id, user);

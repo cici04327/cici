@@ -67,7 +67,7 @@ class EnrollTests {
         doNothing().when(invitationDetailRepository).updateInvitationDetailById(anyString(), anyInt());
 
         Participant mockedParticipant = new Participant();
-        mockedParticipant.setId("p123");
+        mockedParticipant.setId(123L);
         when(participantRepository.save(any())).thenReturn(mockedParticipant);
 
         // 真正调用，无需捕获异常，直接断言无异常抛出
@@ -117,7 +117,7 @@ class EnrollTests {
         invitation.setId("inv1");
         invitation.setRegistered(0);
         invitation.setDeadline(LocalDate.now().plusDays(1));
-
+        invitation.setCreator("zhangsan");
         when(invitationRepository.findInvitationById("inv1")).thenReturn(invitation);
 
         InvitationException ex = assertThrows(InvitationException.class, () -> {

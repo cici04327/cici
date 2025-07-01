@@ -19,7 +19,7 @@ import java.util.UUID;
 @Table("participant")
 public class Participant {
     @Id
-    private String id;
+    private Long id;
 
     @Column("invitationId")   // 字段名与数据库保持一致
     private String invitationId;

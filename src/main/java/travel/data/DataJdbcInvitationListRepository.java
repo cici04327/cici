@@ -36,4 +36,5 @@ public interface DataJdbcInvitationListRepository extends CrudRepository<Invitat
     List<InvitationList> findInvitationListByDate( LocalDate startDate,LocalDate endDate);
     @Query("SELECT * FROM invitation_list ORDER BY createDate DESC")
     List<InvitationList> findAllOrderedByCreateDateDesc();
+
 }

@@ -37,8 +37,9 @@ public interface DataJdbcInvitationRepository extends CrudRepository<Invitation,
     @Query("insert into invitation(id,title,description,start_date,end_date,number,user,deadline,percent,registered) values(:id,:title,:description,:startDate,:endDate,:number,:user,:deadline,:percent,:registered)")
     void insertInvitation(String id, String title, String description, LocalDate startDate, LocalDate endDate, int number, String user, LocalDate deadline, String percent, int registered);
 
-    @Override//@Override 是一个非常有用的注解，它帮助开发者确保方法的正确重写，防止方法签名错误。
-    Invitation save(Invitation invitation);
+
+   //@Override 是一个非常有用的注解，它帮助开发者确保方法的正确重写，防止方法签名错误。
+
 
     @Query("select invitation.id,title,description,start_date,end_date,number,user,deadline,percent,registered from invitation LEFT JOIN participant on invitation.id=participant.invitationId WHERE participant.name= :name")
     List<Invitation> findInvitationByParticipantName(@Param("name") String name);
@@ -54,7 +55,8 @@ public interface DataJdbcInvitationRepository extends CrudRepository<Invitation,
     @Query("DELETE FROM invitation WHERE title like CONCAT('%',:keyword,'%')")
     void deleteInvitationsByKeyword(@Param("keyword") String keyword);
 
-
+    @Query("SELECT * FROM invitation WHERE deadline > :today OR registered < number")
+    List<Invitation> findActiveInvitations(LocalDate today);
     List<Invitation> findByUser(String user);
 
 

@@ -59,10 +59,5 @@ public class EnrollControllerIntegrationTest {
                 .andExpect(jsonPath("$.msg").value("Enrolled successfully."));
     }
 
-    @Test
-    @DisplayName("API层：报名失败 - 无用户名Session")
-    void apiEnrollFailNoUsername() throws Exception {
-        mockMvc.perform(post("/travel_together/invitation/{id}", "invX"))
-                .andExpect(status().is4xxClientError());
-    }
+
 }

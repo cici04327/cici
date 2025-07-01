@@ -16,10 +16,12 @@ import java.time.LocalDate;
 import java.util.List;
 
 @RestController
+
 public class InvitationController {
     private final InvitationService invitationService;
 
     public InvitationController(InvitationService invitationService) {
+
         this.invitationService = invitationService;
     }
 
@@ -29,6 +31,7 @@ public class InvitationController {
     public PostMsg invitation(@RequestBody Invitation invitation,
                               @SessionAttribute(name = "username", required = false) String username) {
         PostMsg postMsg = new PostMsg();
+
         if (username == null || username.isBlank()) {
             postMsg.setCode(400);
             postMsg.setMsg("用户名不能为空");
@@ -39,6 +42,7 @@ public class InvitationController {
             invitationService.add(invitation, username);
             postMsg.setCode(200);
             postMsg.setMsg("发布成功");
+
         } catch (InvitationException e) {
             postMsg.setCode(e.getCode());
             postMsg.setMsg(e.getMessage());
@@ -49,11 +53,16 @@ public class InvitationController {
 
 
     @PostMapping("/travel_together/invitation/{id}")
-    public PostMsg enroll(@SessionAttribute String username,
+    public PostMsg enroll(@SessionAttribute(name = "username", required = false) String username,
                           @PathVariable String id) throws InvitationException
 
     {
         PostMsg postMsg = new PostMsg();
+        if (username == null || username.trim().isEmpty()) {
+            postMsg.setCode(401);
+            postMsg.setMsg("操作失败：请先登录");
+            return postMsg;
+        }
         try {
             invitationService.enroll(id, username);
             postMsg.setCode(200);
@@ -68,7 +77,12 @@ public class InvitationController {
     @GetMapping("/travel_together/invitation")
     public List<InvitationList> searchInvitationList() {
         //查看所有邀请函
-        return invitationService.displayAllInvitationList();
+        try {
+            return invitationService.displayAllInvitationList();
+        } catch (Exception e) {
+            e.printStackTrace();  // 打印完整异常堆栈
+            throw e;
+        }
 
     }
 

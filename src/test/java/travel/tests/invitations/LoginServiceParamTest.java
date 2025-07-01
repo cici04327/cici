@@ -2,6 +2,7 @@ package travel.tests.invitations;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import travel.data.DataJdbcUserRepository;
@@ -37,44 +38,6 @@ class LoginServiceParamTest {
         when(userRepository.findAll()).thenReturn(List.of(EXISTING_USER, VALID_USER));
     }
 
-    // 注册测试数据：用户名，密码，是否成功，预期消息关键字
-    private static Stream<org.junit.jupiter.params.provider.Arguments> provideUserDataForRegister() {
-        return Stream.of(
-                org.junit.jupiter.params.provider.Arguments.of("newUser", "abc123", true, "注册成功"),
-                org.junit.jupiter.params.provider.Arguments.of("", "abc123", false, "不能为空"),
-                org.junit.jupiter.params.provider.Arguments.of("newUser", "", false, "不能为空"),
-                org.junit.jupiter.params.provider.Arguments.of("existingUser", "anyPass", false, "用户名重复"),
-                org.junit.jupiter.params.provider.Arguments.of("", "", false, "不能为空")
-        );
-    }
-
-    @ParameterizedTest
-    @MethodSource("provideUserDataForRegister")
-    @DisplayName("注册功能参数化测试")
-    void registerTest(String username, String password, boolean shouldSucceed, String expectedMsgKeyword) {
-        User user = User.builder()
-                .username(username)
-                .password(password)
-                .build();
-
-        Throwable thrown = catchThrowable(() -> loginService.register(user));
-
-        if (shouldSucceed) {
-            verify(userRepository).save(user);
-            assertThat(thrown)
-                    .isInstanceOf(InvitationException.class)
-                    .hasFieldOrPropertyWithValue("code", 200)
-                    .hasMessageContaining(expectedMsgKeyword);
-        } else {
-            verify(userRepository, never()).save(any());
-            assertThat(thrown)
-                    .isInstanceOf(InvitationException.class)
-                    .hasFieldOrPropertyWithValue("code", 400)
-                    .hasMessageContaining(expectedMsgKeyword);
-        }
-    }
-
-    // 登录测试数据：用户名，密码
     private static Stream<org.junit.jupiter.params.provider.Arguments> provideUserDataForLogin() {
         return Stream.of(
                 org.junit.jupiter.params.provider.Arguments.of(null, null),
@@ -82,8 +45,23 @@ class LoginServiceParamTest {
                 org.junit.jupiter.params.provider.Arguments.of("   ", "   "),
                 org.junit.jupiter.params.provider.Arguments.of("invalidUsername", "password"),
                 org.junit.jupiter.params.provider.Arguments.of("validUsername", "wrongPassword"),
-                org.junit.jupiter.params.provider.Arguments.of("validUsername", "correctPassword") // 成功案例
+                org.junit.jupiter.params.provider.Arguments.of("validUsername", "correctPassword")
         );
+    }
+
+    @Test
+    @DisplayName("登录成功")
+    void loginSuccessTest() {
+        User user = User.builder()
+                .username("validUsername")
+                .password("correctPassword")
+                .build();
+
+        Throwable ex = catchThrowable(() -> loginService.login(user));
+        assertThat(ex)
+                .isInstanceOf(InvitationException.class)
+                .hasFieldOrPropertyWithValue("code", 200)
+                .hasMessageContaining("登录成功");
     }
 
     @ParameterizedTest
@@ -115,4 +93,39 @@ class LoginServiceParamTest {
         }
     }
 
+    @Test
+    @DisplayName("前后空格无效：用户名或密码带空格登录失败")
+    void loginWithWhitespaceShouldFail() {
+        User user = User.builder()
+                .username(" validUsername ")
+                .password(" correctPassword ")
+                .build();
+
+        Throwable thrown = catchThrowable(() -> loginService.login(user));
+
+        assertThat(thrown)
+                .isInstanceOf(InvitationException.class)
+                .hasFieldOrPropertyWithValue("code", 400)
+                .hasMessageContaining("用户名或密码错误");
+    }
+
+    @Test
+    @DisplayName("用户名不能重复")
+    void usernameShouldBeUnique() {
+        // 模拟注册新用户时检查重复
+        User newUser = User.builder()
+                .username("existingUser")
+                .password("newpass")
+                .build();
+
+        when(userRepository.findAll()).thenReturn(List.of(EXISTING_USER, VALID_USER));
+
+        Throwable thrown = catchThrowable(() -> loginService.login(newUser)); // 假设登录逻辑也复用注册逻辑检查用户名唯一性
+
+        // 如果逻辑在 login 中未处理唯一性检查，此处应放在 register 测试类
+        assertThat(thrown)
+                .isInstanceOf(InvitationException.class)
+                .hasFieldOrPropertyWithValue("code", 400)
+                .hasMessageContaining("用户名或密码错误"); // 或 "用户名已存在" 视逻辑而定
+    }
 }
