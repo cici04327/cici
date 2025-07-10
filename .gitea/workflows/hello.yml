@@ -1,0 +1,8 @@
+name: Hello gitea actions
+on: [ push ]
+
+jobs:
+  Hello-Gitea-Actions:
+    runs-on: ubuntu-22.04
+    steps:
+      - run: echo "Hello, Gitea Actions!"
