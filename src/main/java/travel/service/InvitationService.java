@@ -3,10 +3,7 @@ package travel.service;
 import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
 import travel.data.*;
-import travel.domain.Invitation;
-import travel.domain.InvitationDetail;
-import travel.domain.InvitationList;
-import travel.domain.Participant;
+import travel.domain.*;
 
 import java.io.InputStream;
 import java.text.DecimalFormat;
@@ -86,11 +83,17 @@ public class InvitationService {
         if (invitation.getStartDate().isAfter(invitation.getEndDate())) {
             throw new InvitationException(400, "发布失败，开始日期不能晚于结束日期");
         }
+        if (invitation.getDeadline().isAfter(LocalDate.now().plusDays(10))) {
+            throw new InvitationException(400, "截止日期不能超过当前日期10天");
+        }
         if (invitation.getDeadline().isAfter(invitation.getStartDate())) {
             throw new InvitationException(400, "发布失败，报名截止日期不能晚于开始日期");
         }
+        if (invitation.getExpense() < 1000 || invitation.getExpense() > 5000) {
+            throw new InvitationException(400, "费用必须在1000到5000元之间");
+        }
 
-        // ✅ 使用外部传入 ID，若为空则自动生成
+        // 使用外部传入 ID，若为空则自动生成
         String id = (invitation.getId() != null && !invitation.getId().isBlank())
                 ? invitation.getId()
                 : UUID.randomUUID().toString();
@@ -131,7 +134,7 @@ public class InvitationService {
                 invitation.getDeadline()
         );
 
-        // ✅ 成功，抛出 InvitationException 表示 200（逻辑约定）
+        //  成功，抛出 InvitationException 表示 200（逻辑约定）
         throw new InvitationException(200, "发布成功");
     }
 
@@ -141,6 +144,7 @@ public class InvitationService {
         if (id == null || id.trim().isEmpty()) {
             throw new InvitationException(400, "邀请ID不能为空");
         }
+
         if (username == null || username.trim().isEmpty()) {
             throw new InvitationException(400, "用户名不能为空");
         }
@@ -162,7 +166,7 @@ public class InvitationService {
             throw new InvitationException(400, "报名失败，不能报名自己创建的邀请");
         }
 
-        if (currentInvitation.getRegistered() >= currentInvitation.getNumber()) {
+        if (currentInvitation.getRegistered() >= currentInvitation.getNumber()){
             throw new InvitationException(400, "报名失败，报名人数已满");
         }
 
@@ -189,7 +193,7 @@ public class InvitationService {
 
         participantRepository.save(participant);
 
-        // ✅ 不抛异常
+        //  不抛异常
     }
 
     public void cancelEnrollment(String id, String username) {
@@ -231,9 +235,21 @@ public class InvitationService {
         return !(end1.isBefore(start2) || start1.isAfter(end2));
     }
 
-    public List<InvitationDetail> display(String id) {
-        return invitationDetailRepository.findInvitationDetailById(id);
+    public List<InvitationDetail> display(String id, boolean showCreator) {
+        List<InvitationDetail> details = invitationDetailRepository.findInvitationDetailById(id);
+        if (!showCreator) {
+            for (InvitationDetail detail : details) {
+                detail.setCreator(null);
+            }
+        }
+        return details;
     }
+
+    public List<InvitationDetail> display(String id) {
+        return display(id, true); // 默认显示 creator
+    }
+
+
     public List<InvitationList> displayAllInvitationList() {
 
             try {
@@ -341,6 +357,7 @@ public class InvitationService {
         LocalDate today = LocalDate.now();
         return invitationRepository.findActiveInvitations(today);
     }
+
 
 }
 

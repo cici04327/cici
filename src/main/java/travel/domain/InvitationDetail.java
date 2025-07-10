@@ -37,5 +37,5 @@ public class InvitationDetail {
     @JsonDeserialize(using = LocalDateDeserializer.class)
     private LocalDate deadline;
     private List<String> participantNameList = new ArrayList<>();
-
+    private String creator;
 }

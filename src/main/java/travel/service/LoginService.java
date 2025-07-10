@@ -34,16 +34,28 @@ public class LoginService {
         if(username == null || password == null || username.trim().isEmpty() || password.trim().isEmpty()) {
             throw new InvitationException(400,"登录失败，用户名或密码不能为空");
         }
+        if (user.getAge() == null) {
+            throw new InvitationException(400, "年龄不能为空");
+        }
+        if (user.getAge() < 20 || user.getAge() > 50) {
+            throw new InvitationException(400, "年龄必须在20到50之间");
+        }
+
+        if(username.toLowerCase().startsWith("admin")) {
+            throw new InvitationException(400, "不能以admin开头");
+        }
         for(User u: ur.findAll()){
             if(u.getUsername().equals(username)&&u.getPassword().equals(password)){
                 throw new InvitationException(200,"登录成功");
             }
+
             if(ur.findAll().size()-1==ur.findAll().indexOf(u)){
                 if(!u.getUsername().equals(username)||!u.getPassword().equals(password)){
                     throw new InvitationException(400,"登录失败，用户名或密码错误");
                 }
             }
         }
+
     }
 
 }

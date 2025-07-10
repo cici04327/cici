@@ -259,5 +259,61 @@ public class InvitationServiceIntegrationTest {
         assertThat(ex.getCode()).isEqualTo(400);
         assertThat(ex.getMessage()).isEqualTo("发布失败，开始日期不能晚于结束日期");
     }
+    @Test
+    void addInvitation_WithValidExpense_ShouldSucceed() {
+        Invitation invitation = Invitation.builder()
+                .title("费用合法测试")
+                .description("测试")
+                .startDate(LocalDate.now().plusDays(3))
+                .endDate(LocalDate.now().plusDays(6))
+                .deadline(LocalDate.now().plusDays(1))
+                .number(10)
+                .expense(3000)
+                .build();
+
+        InvitationException ex = catchThrowableOfType(() ->
+                invitationService.add(invitation, "validUser"), InvitationException.class);
+
+        // ✅ 认为“发布成功”也是正确结果
+        assertThat(ex).isNotNull();
+        assertThat(ex.getMessage()).isEqualTo("发布成功");
+    }
+
+    @Test
+    void addInvitation_WithExpenseTooLow_ShouldThrow() {
+        Invitation invitation = Invitation.builder()
+                .title("费用过低")
+                .description("desc")
+                .startDate(LocalDate.now().plusDays(3))
+                .endDate(LocalDate.now().plusDays(6))
+                .deadline(LocalDate.now().plusDays(1))
+                .number(10)
+                .expense(999) // ❌ 费用过低
+                .build();
+
+        InvitationException ex = catchThrowableOfType(() ->
+                invitationService.add(invitation, "testUser"), InvitationException.class);
+
+        assertThat(ex.getCode()).isEqualTo(400);
+        assertThat(ex.getMessage()).isEqualTo("费用必须在1000到5000元之间");
+    }
+    @Test
+    void addInvitation_WithExpenseTooHigh_ShouldThrow() {
+        Invitation invitation = Invitation.builder()
+                .title("费用过高")
+                .description("desc")
+                .startDate(LocalDate.now().plusDays(3))
+                .endDate(LocalDate.now().plusDays(6))
+                .deadline(LocalDate.now().plusDays(1))
+                .number(10)
+                .expense(6000) // ❌ 超出范围
+                .build();
+
+        InvitationException ex = catchThrowableOfType(() ->
+                invitationService.add(invitation, "testUser"), InvitationException.class);
+
+        assertThat(ex.getCode()).isEqualTo(400);
+        assertThat(ex.getMessage()).isEqualTo("费用必须在1000到5000元之间");
+    }
 
 }

@@ -58,6 +58,9 @@ public interface DataJdbcInvitationRepository extends CrudRepository<Invitation,
     @Query("SELECT * FROM invitation WHERE deadline > :today OR registered < number")
     List<Invitation> findActiveInvitations(LocalDate today);
     List<Invitation> findByUser(String user);
+    @Modifying
+    @Query("UPDATE invitation SET deadline = :newDeadline WHERE id = :id")
+    void updateInvitationDeadlineById(@Param("id") String id, @Param("newDeadline") LocalDate newDeadline);
 
 
 

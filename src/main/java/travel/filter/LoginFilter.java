@@ -11,47 +11,49 @@ import jakarta.servlet.http.HttpServletResponse;
 import travel.domain.PostMsg;
 
 import java.io.IOException;
-
+import java.util.Set;
 
 public class LoginFilter extends HttpFilter {
-    PostMsg postMsg = new PostMsg();
-    public void Message(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException{
+
+    private final PostMsg postMsg = new PostMsg();
+
+    private void writeJsonResponse(HttpServletResponse response, PostMsg msg) throws IOException {
+        response.setContentType("application/json");
         var mapper = new ObjectMapper();
-        resp.setContentType("application/json");
-        resp.getWriter().println(mapper.writeValueAsString(postMsg));
+        response.getWriter().println(mapper.writeValueAsString(msg));
     }
 
+    // 白名单路径：不需要登录也可访问
+    private final Set<String> whitelist = Set.of(
+            "/travel_together/login",
+            "/travel_together/noExpiredInvitation"
+    );
 
     @Override
-    public void doFilter(ServletRequest servletRequest, ServletResponse servletResponse, FilterChain filterChain) throws IOException, ServletException {
+    public void doFilter(ServletRequest servletRequest, ServletResponse servletResponse, FilterChain filterChain)
+            throws IOException, ServletException {
+
         HttpServletRequest request = (HttpServletRequest) servletRequest;
         HttpServletResponse response = (HttpServletResponse) servletResponse;
-        var session=request.getSession();
-        Object user = session.getAttribute("username");
 
-        if(user == null) {
-            var url=request.getRequestURI();
-            if(url.endsWith("/login")) {
-                filterChain.doFilter(request, response);
-                return;
-            }if(url.endsWith("/noExpiredInvitation")) {
-                filterChain.doFilter(request, response);
-                return;
-            }
-            else {
-                postMsg.setCode(401);
-                postMsg.setMsg("操作失败，请先登录");
-                Message(request, response);
-                return;
-            }
-
-        }
-        if(user!=" "){
+        String uri = request.getRequestURI();
+        Object username = request.getSession().getAttribute("username");
+        System.out.println("[LoginFilter] 拦截路径：" + uri + "，用户：" + username);
+        // 直接放行白名单路径
+        if (whitelist.contains(uri)) {
             filterChain.doFilter(request, response);
-
-
+            return;
         }
+
+        // 用户未登录
+        if (username == null || username.toString().trim().isEmpty()) {
+            postMsg.setCode(401);
+            postMsg.setMsg("操作失败，请先登录");
+            writeJsonResponse(response, postMsg);
+            return;
+        }
+
+        // 用户已登录
+        filterChain.doFilter(request, response);
     }
-
-
 }

@@ -13,7 +13,7 @@ import java.util.List;
 @Repository("djInvitationDetailRepository")
 public interface DataJdbcInvitationDetailRepository extends CrudRepository<InvitationDetail,String> {
     @Modifying
-    @Query("insert into invitation_detail(id, title, description, startDate, endDate, number, registered, deadline) value (:id, :title, :description, :startDate, :endDate, :number, :registered, :deadline)")
+    @Query("insert into invitation_detail(id, title, description, startDate, endDate, number, registered, deadline) values (:id, :title, :description, :startDate, :endDate, :number, :registered, :deadline)")
     void insertInvitationDetail(String id, String title, String description, LocalDate startDate, LocalDate endDate, int number, int registered, LocalDate deadline);
     @Modifying
     @Query("update invitation_detail set registered= :registered where id= :id")

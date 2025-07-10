@@ -1,4 +1,4 @@
-package travel.tests.api;
+package travel.tests.api.login;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
@@ -120,4 +121,20 @@ public class LoginApiIntegrationTest {
                 .andExpect(jsonPath("$.msg").value("登录失败，用户名或密码错误"));
 
     }
+    @Test
+    @DisplayName("登录失败：用户名不能以 admin 开头，应返回 code 400 和 msg")
+    void login_AdminPrefixShouldFail() throws Exception {
+        User user = User.builder()
+                .username("adminUser")
+                .password("somePass")
+                .build();
+
+        mockMvc.perform(put("/travel_together/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(user)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(400))
+                .andExpect(jsonPath("$.msg").value("不能以admin开头"));
+    }
+
 }

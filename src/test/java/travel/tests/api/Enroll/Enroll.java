@@ -23,6 +23,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowableOfType;
 
 @SpringBootTest
+
 @ActiveProfiles("physical")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Transactional
@@ -43,55 +44,70 @@ public class Enroll {
 
     @BeforeEach
     void setup() {
-        Invitation invitation = Invitation.builder()
-                .id(invitationId)
-                .title("Test Invitation")
-                .description("Test Description")
+        Invitation invitation1 = Invitation.builder()
+                .id("inv100")
+                .title("Test Invitation A")
+                .description("Description A")
                 .startDate(LocalDate.now().plusDays(3))
                 .endDate(LocalDate.now().plusDays(10))
                 .deadline(LocalDate.now().plusDays(1))
                 .number(5)
                 .registered(2)
-                .user(creator)
+                .user("creatorUser")
                 .build();
+
+        Invitation invitation2 = Invitation.builder()
+                .id("inv101")
+                .title("Test Invitation B")
+                .description("Description B")
+                .startDate(LocalDate.now().plusDays(5))
+                .endDate(LocalDate.now().plusDays(12))
+                .deadline(LocalDate.now().plusDays(2))
+                .number(10)
+                .registered(10)
+                .user("creatorB")
+                .build();
+
         invitationRepository.insertInvitation(
-                invitation.getId(),
-                invitation.getTitle(),
-                invitation.getDescription(),
-                invitation.getStartDate(),
-                invitation.getEndDate(),
-                invitation.getNumber(),
-                invitation.getUser(),
-                invitation.getDeadline(),
-                null,
-                invitation.getRegistered()
+                invitation1.getId(), invitation1.getTitle(), invitation1.getDescription(),
+                invitation1.getStartDate(), invitation1.getEndDate(), invitation1.getNumber(),
+                invitation1.getUser(), invitation1.getDeadline(), null, invitation1.getRegistered()
+        );
+
+        invitationRepository.insertInvitation(
+                invitation2.getId(), invitation2.getTitle(), invitation2.getDescription(),
+                invitation2.getStartDate(), invitation2.getEndDate(), invitation2.getNumber(),
+                invitation2.getUser(), invitation2.getDeadline(), null, invitation2.getRegistered()
         );
     }
-
     @Test
     @DisplayName("报名成功")
-    @Transactional
-    void enrollInvitation_ShouldSucceed() {
-        // 准备干净的数据
-        String participantName = "user_" + UUID.randomUUID();
-        Invitation invitation = invitationRepository.save(Invitation.builder()
-                .title("测试活动")
-                .user("hostUser")
-                .startDate(LocalDate.now().plusDays(5))
-                .endDate(LocalDate.now().plusDays(6))
-                .deadline(LocalDate.now().plusDays(3))
-                .number(5)
-                .registered(0)
-                .build());
-        String invitationId = invitation.getId();
-
-        //  不再捕获异常，直接调用
-        invitationService.enroll(invitationId, participantName);
-
-        // 验证数据是否写入
-        List<Participant> participants = participantRepository.findParticipantByInvitationId(invitationId);
-        assertThat(participants).anyMatch(p -> p.getName().equals(participantName));
+    void enrollInvitation_Success() {
+        // 确保 invitationId 对应的邀请函有剩余名额
+        String validInvitationId = "inv100"; // 这个邀请函在 setup 中初始化，且有剩余名额
+        String newParticipantName = "newUser_" + UUID.randomUUID(); // 生成一个新的用户名
+        // 尝试报名
+        invitationService.enroll(validInvitationId, newParticipantName);
+        // 验证报名是否成功
+        List<Participant> participants = participantRepository.findParticipantByInvitationId(validInvitationId);
+        assertThat(participants).extracting(Participant::getName).contains(newParticipantName);
     }
+    @Test
+    @DisplayName("报名应失败（报名人数已满）")
+    void enrollInvitation_ShouldFailDueToFull() {
+        // 使用初始化中已满的 invitation
+        String invitationId = "inv101";
+        String participantName = "user_" + UUID.randomUUID();
+
+        // 尝试报名已满的 invitation，应抛出异常
+        InvitationException ex = catchThrowableOfType(() ->
+                invitationService.enroll(invitationId, participantName), InvitationException.class);
+
+        assertThat(ex).isNotNull();
+        assertThat(ex.getMessage()).contains("报名失败，报名人数已满");
+    }
+
+
 
 
     @Test
@@ -183,4 +199,37 @@ public class Enroll {
         assertThat(ex.getCode()).isEqualTo(400);
         assertThat(ex.getMessage()).isEqualTo("报名失败，不能报名自己创建的邀请");
     }
+
+    @Test
+    @DisplayName("报名成功：截止日当天仍可报名")
+    void enrollInvitation_OnDeadline_ShouldSucceed() {
+        // 构造截止日期为今天的邀请函
+        String todayInvitationId = "invToday";
+        String todayParticipant = "normalUser";
+        Invitation todayInvitation = Invitation.builder()
+                .id(todayInvitationId)
+                .title("Today Deadline Invitation")
+                .description("Test for deadline today")
+                .startDate(LocalDate.now().plusDays(1))
+                .endDate(LocalDate.now().plusDays(5))
+                .deadline(LocalDate.now()) // 截止日期设为今天
+                .number(5)
+                .registered(1)
+                .user("creatorX")
+                .build();
+
+        invitationRepository.insertInvitation(
+                todayInvitation.getId(), todayInvitation.getTitle(), todayInvitation.getDescription(),
+                todayInvitation.getStartDate(), todayInvitation.getEndDate(), todayInvitation.getNumber(),
+                todayInvitation.getUser(), todayInvitation.getDeadline(), null, todayInvitation.getRegistered()
+        );
+
+        // 执行报名操作
+        invitationService.enroll(todayInvitationId, todayParticipant);
+
+        // 验证报名成功
+        List<Participant> participants = participantRepository.findParticipantByInvitationId(todayInvitationId);
+        assertThat(participants).extracting(Participant::getName).contains(todayParticipant);
+    }
+
 }

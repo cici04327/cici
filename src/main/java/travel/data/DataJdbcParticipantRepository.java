@@ -16,7 +16,9 @@ public interface DataJdbcParticipantRepository extends CrudRepository<Participan
 
     @Override
     List<Participant> findAll();
-
+    @Modifying
+    @Query("INSERT INTO participant (invitationId, name) VALUES (:invitationId, :name)")
+    void insertParticipant(String invitationId, String name);
     @Query("select * from participant where invitationId=:invitationId")
     List<Participant> findParticipantByInvitationId(@Param("invitationId") String invitationId);
 
@@ -28,7 +30,9 @@ public interface DataJdbcParticipantRepository extends CrudRepository<Participan
         @Modifying
         @Query("DELETE FROM participant WHERE invitationId = :invitationId AND name = :name")
         void deleteParticipantByInvitationIdAndName(@Param("invitationId") String invitationId, @Param("name") String name);
-
+    // ✅ 判断是否已报名（重复报名校验用）
+    @Query("SELECT COUNT(*) > 0 FROM participant WHERE invitationId = :invitationId AND name = :name")
+    boolean existsParticipant(@Param("invitationId") String invitationId, @Param("name") String name);
 
 
 }

@@ -21,4 +21,5 @@ public class User {
     @Column("phoneNumber")
     private String phoneNumber;
     private String email;
+    private Integer age;
 }

@@ -14,7 +14,7 @@ import travel.obs.ObsClient;
 import java.util.Random;
 import java.util.UUID;
 
-@ServletComponentScan
+
 @SpringBootApplication(scanBasePackages = {"travel"})
 
 public class MyApplication {

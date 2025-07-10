@@ -14,6 +14,7 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 
@@ -54,9 +55,7 @@ public class InvitationController {
 
     @PostMapping("/travel_together/invitation/{id}")
     public PostMsg enroll(@SessionAttribute(name = "username", required = false) String username,
-                          @PathVariable String id) throws InvitationException
-
-    {
+                          @PathVariable String id) throws InvitationException {
         PostMsg postMsg = new PostMsg();
         if (username == null || username.trim().isEmpty()) {
             postMsg.setCode(401);
@@ -75,16 +74,14 @@ public class InvitationController {
     }
 
     @GetMapping("/travel_together/invitation")
-    public List<InvitationList> searchInvitationList() {
-        //查看所有邀请函
-        try {
-            return invitationService.displayAllInvitationList();
-        } catch (Exception e) {
-            e.printStackTrace();  // 打印完整异常堆栈
-            throw e;
+    public Object searchInvitationList(@SessionAttribute(name = "username", required = false) String username) {
+        if (username == null || username.isBlank()) {
+            return Map.of("code", 401, "msg", "操作失败，请先登录");
         }
 
+        return invitationService.displayAllInvitationList();
     }
+
 
 
     @GetMapping("/travel_together/invitation/{id}")

@@ -103,7 +103,7 @@ public class DisplayParticipantTest {
         // null作为邀请ID时，期望空列表或根据实际实现抛异常
         List<Participant> participants = invitationService.displayParticipant(null);
         assertThat(participants).isEmpty();
-        // 如果你的实现抛异常，可以改为：
+        // 如果实现抛异常，
         // assertThrows(InvitationException.class, () -> invitationService.displayParticipant(null));
     }
 

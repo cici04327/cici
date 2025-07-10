@@ -70,7 +70,7 @@ public class SystemIntegrationTest {
         // 返回 ID（可根据返回结构调整）
         String responseJson = result.getResponse().getContentAsString();
         JsonNode root = mapper.readTree(responseJson);
-        return root.path("data").asText(); // ✅ 提取 invitation id // 若 ID 是后端生成，则需从数据库或后续 API 获取
+        return root.path("data").asText(); //  提取 invitation id // 若 ID 是后端生成，则需从数据库或后续 API 获取
     }
 
     private MockHttpSession loginAs(String username, String password) throws Exception {
@@ -189,7 +189,7 @@ public class SystemIntegrationTest {
         invitation.setNumber(10);
         invitation.setDeadline(LocalDate.now().plusDays(3));
 
-        // ✅ 直接设置用户名
+      // 直接设置用户名
         invitation.setUser("张三");
 
         String json = mapper.writeValueAsString(invitation);
@@ -295,6 +295,7 @@ public class SystemIntegrationTest {
 
 
     @Test
+    @DisplayName("报名已截止")
     void testEnrollInvitation_Fail_DeadlinePassed() throws Exception {
         // 发布邀请用户张三
         MockHttpSession publisherSession = loginAs("张三", "123456");
@@ -383,6 +384,7 @@ public class SystemIntegrationTest {
     }
 
     @Test
+    @DisplayName("创建者报名自己的邀请")
     void testEnrollInvitation_Fail_EnrollOwnInvitation() throws Exception {
         MockHttpSession publisherSession = loginAs("张三", "123456");
         assertThat(publisherSession.getAttribute("username")).isEqualTo("张三");
@@ -397,7 +399,7 @@ public class SystemIntegrationTest {
                 .endDate(LocalDate.now().plusDays(10))
                 .deadline(LocalDate.now().plusDays(3))
                 .number(10)
-                .creator("张三")  // 这里要设置
+                .creator("张三")
                 .build();
         String invitationJson = mapper.writeValueAsString(invitation);
 
@@ -495,6 +497,79 @@ public class SystemIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(401))
                 .andExpect(jsonPath("$.msg").value("操作失败：请先登录"));
+    }
+    @Test
+    @DisplayName("过滤器拦截：未登录访问受保护资源返回401")
+    void testUnauthenticatedAccessBlocked() throws Exception {
+        mockMvc.perform(get("/travel_together/invitation"))
+                .andDo(print()) // 打印响应，调试用
+                .andExpect(status().isOk()) // HTTP 状态码是 200
+                .andExpect(jsonPath("$.code").value(401))
+                .andExpect(jsonPath("$.msg").value("操作失败，请先登录"));
+    }
+
+    @Test
+    @DisplayName("过滤器放行：已登录访问受保护资源成功")
+    void testAuthenticatedAccessAllowed() throws Exception {
+        MockHttpSession session = loginAs("张三", "123456");
+
+        mockMvc.perform(get("/travel_together/invitation")
+                        .session(session))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray());
+    }
+
+    @Test
+    @DisplayName("过滤器白名单：/login 放行")
+    void testWhitelist_LoginAllowed() throws Exception {
+        String loginJson = """
+        {"username":"张三","password":"123456"}
+        """;
+
+        mockMvc.perform(put("/travel_together/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(loginJson))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(200));
+    }
+
+    @Test
+    @DisplayName("过滤器白名单：/noExpiredInvitation 放行")
+    void testWhitelist_NoExpiredInvitationAllowed() throws Exception {
+        mockMvc.perform(get("/travel_together/noExpiredInvitation"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$.length()").value(org.hamcrest.Matchers.greaterThan(0)));
+    }
+    @Test
+    @DisplayName("发布邀请未登录访问被拦截，返回400")
+    void testPublishInvitation_UnauthenticatedBlocked() throws Exception {
+        Invitation invitation = Invitation.builder()
+                .title("测试邀请")
+                .description("测试描述")
+                .startDate(LocalDate.now().plusDays(5))
+                .endDate(LocalDate.now().plusDays(10))
+                .deadline(LocalDate.now().plusDays(3))
+                .number(10)
+                .build();
+
+        String json = mapper.writeValueAsString(invitation);
+
+        mockMvc.perform(post("/travel_together/invitation")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(400))
+                .andExpect(jsonPath("$.msg").value("用户名不能为空"));
+    }
+
+    @Test
+    @DisplayName("查看邀请列表未登录访问被拦截，返回401")
+    void testViewInvitationList_UnauthenticatedBlocked() throws Exception {
+        mockMvc.perform(get("/travel_together/invitation"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(401))
+                .andExpect(jsonPath("$.msg").value("操作失败，请先登录"));
     }
 
 
